@@ -35,10 +35,10 @@ export function Input({ id, label, error, className, ...rest }: InputProps) {
         <label
           htmlFor={id}
           className={cn(
-            'pointer-events-none absolute left-0 top-6 origin-left text-text-muted transition-all duration-200 ease-[var(--ease-hover)]',
-            'peer-focus:top-0 peer-focus:text-caption peer-focus:tracking-[0.12em] peer-focus:uppercase peer-focus:text-accent',
+            'pointer-events-none absolute left-0 top-6 origin-left transition-all duration-200 ease-[var(--ease-hover)]',
+            'peer-focus:top-0 peer-focus:text-caption peer-focus:tracking-[0.12em] peer-focus:uppercase',
             'peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-caption peer-[:not(:placeholder-shown)]:tracking-[0.12em] peer-[:not(:placeholder-shown)]:uppercase',
-            hasError && 'text-error peer-focus:text-error',
+            hasError ? 'text-error' : 'text-text-muted peer-focus:text-accent',
           )}
         >
           {label}

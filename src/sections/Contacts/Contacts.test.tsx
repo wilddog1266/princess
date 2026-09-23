@@ -28,3 +28,15 @@ describe('Contacts booking form', () => {
     expect(document.activeElement).toBe(thanks);
   });
 });
+
+describe('Input error state', () => {
+  it('colours the label as an error even when the field has a value', () => {
+    render(<Contacts />);
+    fireEvent.change(screen.getByLabelText('Email or phone'), { target: { value: 'nope' } });
+    submit();
+
+    const label = screen.getByText('Email or phone');
+    expect(label.className).toContain('text-error');
+    expect(label.className).not.toContain('text-text-muted');
+  });
+});
