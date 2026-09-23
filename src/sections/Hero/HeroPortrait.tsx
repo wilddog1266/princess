@@ -30,6 +30,7 @@ const TRAIL_EASE = 0.07; // lagging warm glow → short comet tail
 const FADE_EASE = 0.12; // enter/leave presence of the reveal
 const TRAIL_DECAY = 3.2; // 1/s — how fast the revealed contrail fades to nothing
 const BRUSH_SPACING = 0.22; // stamp gap as a fraction of the brush radius
+const IDLE_AFTER = 2; // s with the pointer gone before the loop sleeps (trail < 0.2%)
 
 /**
  * The hero centerpiece. Two perfectly-registered frames of the same muse fill
@@ -39,7 +40,8 @@ const BRUSH_SPACING = 0.22; // stamp gap as a fraction of the brush radius
  * contrail — the viewer "develops" the alternate frame along the cursor's path,
  * which then dissolves like a jet trail. A warm glow rides the pointer. The
  * plane floats toward the viewer (translateZ + drop-shadow). Driven by one rAF
- * loop, lerped for inertia. Skipped under reduced motion and on coarse
+ * loop, lerped for inertia, that only runs while the pointer is over the
+ * portrait or its trail is still fading. Skipped under reduced motion and on coarse
  * pointers (static `top`, and `back` is never downloaded).
  */
 export function HeroPortrait() {
@@ -53,6 +55,7 @@ export function HeroPortrait() {
   const state = useRef({ rx: 0, ry: 0, on: 0, tx: 0, ty: 0, sx: 0, sy: 0 });
   const snap = useRef(true);
   const frame = useRef<number>(0);
+  const wake = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (!interactive) return;
@@ -148,9 +151,11 @@ export function HeroPortrait() {
       mctx.fill();
     };
 
-    let last = performance.now();
+    let last = 0;
+    let idle = 0;
+    let running = false;
     const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
+      const dt = clamp((now - last) / 1000, 0, 0.05);
       last = now;
 
       const s = state.current;
@@ -208,13 +213,29 @@ export function HeroPortrait() {
         dctx.globalCompositeOperation = 'source-over';
       }
 
+      // Sleep once the pointer has left and the contrail has fully decayed.
+      idle = t.on === 0 && s.on < 0.005 ? idle + dt : 0;
+      if (idle > IDLE_AFTER) {
+        running = false;
+        mctx.clearRect(0, 0, cw, ch);
+        dctx.clearRect(0, 0, cw, ch);
+        return;
+      }
       frame.current = requestAnimationFrame(tick);
     };
-    frame.current = requestAnimationFrame(tick);
+
+    wake.current = () => {
+      idle = 0;
+      if (running) return;
+      running = true;
+      last = performance.now();
+      frame.current = requestAnimationFrame(tick);
+    };
 
     return () => {
       cancelAnimationFrame(frame.current);
       ro.disconnect();
+      wake.current = () => {};
     };
   }, [interactive]);
 
@@ -227,10 +248,12 @@ export function HeroPortrait() {
     t.rx = cx + (event.clientX - rect.left - cx) / PROJECTION;
     t.ry = cy + (event.clientY - rect.top - cy) / PROJECTION;
     t.on = 1;
+    wake.current();
   };
 
   const handleEnter = () => {
     snap.current = true;
+    wake.current();
   };
 
   const handleLeave = () => {

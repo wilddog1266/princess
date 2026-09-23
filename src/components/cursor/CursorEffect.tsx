@@ -15,13 +15,15 @@ export function CursorEffect() {
   const fine = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches;
   const enabled = fine && !prefersReducedMotion;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!enabled) return;
     const root = document.documentElement;
     const canvas = canvasRef.current;
+    const dot = dotRef.current;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
+    if (!canvas || !dot || !ctx) return;
 
     root.classList.add('has-cursor');
 
@@ -40,7 +42,10 @@ export function CursorEffect() {
       additive = root.getAttribute('data-theme') === 'dark';
     };
     readTheme();
-    const themeObserver = new MutationObserver(readTheme);
+    const themeObserver = new MutationObserver(() => {
+      readTheme();
+      wake();
+    });
     themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
     const resize = () => {
@@ -56,17 +61,17 @@ export function CursorEffect() {
     let gx = -50;
     let gy = -50;
 
-    const onMove = (event: PointerEvent) => {
-      px = event.clientX;
-      py = event.clientY;
-      root.style.setProperty('--cx', `${px}px`);
-      root.style.setProperty('--cy', `${py}px`);
-    };
-
     let raf = 0;
+    let running = false;
     const tick = () => {
       gx = lerp(gx, px, GLOW_EASE);
       gy = lerp(gy, py, GLOW_EASE);
+      // Snap and sleep once the glow has caught up; the next move wakes it.
+      const settled = Math.abs(px - gx) < 0.1 && Math.abs(py - gy) < 0.1;
+      if (settled) {
+        gx = px;
+        gy = py;
+      }
 
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       ctx.globalCompositeOperation = additive ? 'lighter' : 'source-over';
@@ -80,16 +85,35 @@ export function CursorEffect() {
       ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
 
+      running = !settled;
+      if (running) raf = requestAnimationFrame(tick);
+    };
+    function wake() {
+      if (running) return;
+      running = true;
       raf = requestAnimationFrame(tick);
+    }
+
+    // Scoped to the dot so each move restyles one element, not the document.
+    const onMove = (event: PointerEvent) => {
+      px = event.clientX;
+      py = event.clientY;
+      dot.style.setProperty('--cx', `${px}px`);
+      dot.style.setProperty('--cy', `${py}px`);
+      wake();
+    };
+
+    const onResize = () => {
+      resize();
+      wake();
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('resize', resize);
-    raf = requestAnimationFrame(tick);
+    window.addEventListener('resize', onResize);
 
     return () => {
       window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', onResize);
       themeObserver.disconnect();
       cancelAnimationFrame(raf);
       root.classList.remove('has-cursor');
@@ -101,7 +125,7 @@ export function CursorEffect() {
   return (
     <>
       <canvas ref={canvasRef} aria-hidden className="cursor-canvas" />
-      <div aria-hidden className="cursor-dot" />
+      <div ref={dotRef} aria-hidden className="cursor-dot" />
     </>
   );
 }
