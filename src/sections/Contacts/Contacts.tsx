@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Section } from '../../components/layout/Section';
 import { Container } from '../../components/layout/Container';
 import { SectionHeader } from '../../components/layout/SectionHeader';
@@ -6,14 +6,44 @@ import { Reveal } from '../../components/motion/Reveal';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { SITE, OPENING_HOURS, SOCIAL_LINKS } from '../../constants/site';
+import { validateBooking, type BookingErrors } from '../../lib/booking';
 
 /** Booking form (front-end only) alongside the studio's contact details. */
 export function Contacts() {
   const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState<BookingErrors>({});
+  const confirmationRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (sent) confirmationRef.current?.focus();
+  }, [sent]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const nextErrors = validateBooking({
+      name: String(data.get('name') ?? ''),
+      contact: String(data.get('contact') ?? ''),
+    });
+
+    setErrors(nextErrors);
+    const firstInvalid = Object.keys(nextErrors)[0];
+    if (firstInvalid) {
+      form.querySelector<HTMLInputElement>(`[name="${firstInvalid}"]`)?.focus();
+      return;
+    }
     setSent(true);
+  };
+
+  const clearError = (event: FormEvent<HTMLFormElement>) => {
+    const field = (event.target as HTMLInputElement).name as keyof BookingErrors;
+    if (!errors[field]) return;
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   };
 
   return (
@@ -30,21 +60,45 @@ export function Contacts() {
         <div className="mt-14 grid gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
           <Reveal>
             {sent ? (
-              <div className="flex h-full flex-col justify-center gap-3 rounded-md border border-border bg-surface p-10 text-center">
-                <p className="font-display text-[1.6rem] text-text">Thank you.</p>
+              <div
+                role="status"
+                className="flex h-full flex-col justify-center gap-3 rounded-md border border-border bg-surface p-10 text-center"
+              >
+                <p
+                  ref={confirmationRef}
+                  tabIndex={-1}
+                  className="mx-auto font-display text-[1.6rem] text-text"
+                >
+                  Thank you.
+                </p>
                 <p className="text-text-muted">
                   Your request is in — we’ll be in touch personally to confirm your visit.
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-                <Input id="name" label="Your name" name="name" type="text" autoComplete="name" />
+              <form
+                noValidate
+                onSubmit={handleSubmit}
+                onInput={clearError}
+                className="flex flex-col gap-2"
+              >
+                <Input
+                  id="name"
+                  label="Your name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  error={errors.name}
+                />
                 <Input
                   id="email"
                   label="Email or phone"
                   name="contact"
                   type="text"
                   autoComplete="email"
+                  required
+                  error={errors.contact}
                 />
 
                 <div className="relative pt-6">
