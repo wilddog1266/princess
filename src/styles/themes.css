@@ -35,7 +35,7 @@
     drop-shadow(0 30px 44px rgba(38, 34, 32, 0.2));
 
   /* Form validation state — a muted terracotta, never a harsh red. */
-  --error: #b5564a;
+  --error: #ad5246;
 }
 
 /* ======================================================================
