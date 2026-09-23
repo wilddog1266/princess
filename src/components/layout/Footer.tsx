@@ -31,7 +31,7 @@ export function Footer() {
           <div className="flex flex-col gap-6">
             <address className="flex flex-col gap-1 text-text-muted not-italic">
               <span>{SITE.address}</span>
-              <a href={`tel:${SITE.phone}`} className="hover:text-text">
+              <a href={`tel:${SITE.phone.replace(/[^\d+]/g, '')}`} className="hover:text-text">
                 {SITE.phone}
               </a>
               <a href={`mailto:${SITE.email}`} className="hover:text-text">
