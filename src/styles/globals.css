@@ -134,18 +134,29 @@
    * and a smooth re-grade when the theme changes.
    */
   .hero-portrait {
+    /* Width of the extra left-edge fade. Below xl the panel is narrow and
+       cover-cropped, so the ellipse alone ends on a hard vertical edge.
+       Read by HeroPortrait to feather its canvas layer identically. */
+    --portrait-fade: 32%;
     object-fit: cover;
     object-position: 50% 22%;
     filter: var(--portrait-filter);
     transition: filter var(--dur-theme) var(--ease-panel);
     /* Opaque over the figure (right), melts into the content on the left
        and softens the lower edge so the bleed has no hard cut. */
-    -webkit-mask-image: radial-gradient(
-      135% 105% at 78% 32%,
-      #000 48%,
-      transparent 100%
-    );
-    mask-image: radial-gradient(135% 105% at 78% 32%, #000 48%, transparent 100%);
+    -webkit-mask-image:
+      radial-gradient(135% 105% at 78% 32%, #000 48%, transparent 100%),
+      linear-gradient(to right, transparent, #000 var(--portrait-fade));
+    mask-image:
+      radial-gradient(135% 105% at 78% 32%, #000 48%, transparent 100%),
+      linear-gradient(to right, transparent, #000 var(--portrait-fade));
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  @media (min-width: 80rem) {
+    .hero-portrait {
+      --portrait-fade: 0%;
+    }
   }
 
   /**

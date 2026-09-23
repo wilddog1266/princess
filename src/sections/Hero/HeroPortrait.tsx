@@ -117,6 +117,18 @@ export function HeroPortrait() {
       fctx.fillStyle = fade;
       fctx.fillRect(-1, -1, 2, 2);
       fctx.restore();
+      // Same left-edge fade as the top photo's second mask layer.
+      const photo = containerRef.current?.querySelector('.hero-portrait');
+      const fadeWidth =
+        (parseFloat(photo ? getComputedStyle(photo).getPropertyValue('--portrait-fade') : '') ||
+          0) / 100;
+      if (fadeWidth > 0) {
+        const edge = fctx.createLinearGradient(0, 0, fadeWidth * cw, 0);
+        edge.addColorStop(0, 'rgba(0,0,0,0)');
+        edge.addColorStop(1, 'rgba(0,0,0,1)');
+        fctx.fillStyle = edge;
+        fctx.fillRect(0, 0, cw, ch);
+      }
       fctx.globalCompositeOperation = 'source-over';
     };
 

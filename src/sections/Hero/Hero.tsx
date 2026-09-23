@@ -42,6 +42,12 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[26%] bg-gradient-to-b from-transparent to-bg"
       />
 
+      {/* Below lg the copy sits over the face; a soft wash keeps it legible. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-bg/90 via-bg/60 via-55% to-transparent lg:hidden"
+      />
+
       {/* Floating credential card, upper-right over the portrait */}
       <aside className="pointer-events-none absolute right-[7%] top-[13vh] z-20 hidden w-[16.5rem] items-center gap-3.5 rounded-2xl border border-border bg-surface/70 p-3 shadow-md backdrop-blur-md lg:flex">
         <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-text text-bg">
