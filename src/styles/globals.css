@@ -195,8 +195,7 @@
   }
 
   /**
-   * Custom pointer — a precise accent dot riding above a canvas that paints a
-   * warm glow and a trail of fading accent squares. --cx/--cy (exact pointer)
+   * Custom pointer — a precise accent dot. --cx/--cy (exact pointer)
    * are written on the dot itself on pointermove. Only active on fine
    * pointers without reduced motion; the native cursor is hidden then, except
    * over text controls.
@@ -207,12 +206,6 @@
   }
   html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
     cursor: auto;
-  }
-  .cursor-canvas {
-    position: fixed;
-    inset: 0;
-    z-index: 89;
-    pointer-events: none;
   }
   .cursor-dot {
     position: fixed;
