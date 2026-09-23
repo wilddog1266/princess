@@ -3,6 +3,8 @@ import { ThemeContext } from '../../hooks/useTheme';
 import type { Theme } from '../../types/theme';
 
 const STORAGE_KEY = 'princess-theme';
+// Mirrors --bg per theme so the mobile browser chrome matches the page.
+const THEME_COLOR: Record<Theme, string> = { light: '#f7f2ee', dark: '#1a1715' };
 
 /** Read the theme already applied to <html> by the anti-FOUC script in index.html. */
 function getInitialTheme(): Theme {
@@ -41,6 +43,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   /* Keep state in sync if the attribute was set before hydration. */
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
   }, [theme]);
 
   const value = useMemo(
