@@ -5,8 +5,9 @@ import { clamp, lerp } from '../../lib/utils';
 // Cache-bust in dev: the portrait files are swapped frequently but keep the same
 // names, so the browser otherwise serves a stale copy and edits never appear.
 const CACHE_BUST = import.meta.env.DEV ? `?t=${Date.now()}` : '';
-const TOP_SRC = `/portraits/top.png${CACHE_BUST}`;
-const BACK_SRC = `/portraits/back.png${CACHE_BUST}`;
+const TOP_AVIF = `/portraits/top.avif${CACHE_BUST}`;
+const TOP_SRC = `/portraits/top.webp${CACHE_BUST}`;
+const BACK_SRC = `/portraits/back.webp${CACHE_BUST}`;
 const PORTRAIT_W = 1536;
 const PORTRAIT_H = 1024;
 
@@ -38,11 +39,13 @@ const BRUSH_SPACING = 0.22; // stamp gap as a fraction of the brush radius
  * contrail — the viewer "develops" the alternate frame along the cursor's path,
  * which then dissolves like a jet trail. A warm glow rides the pointer. The
  * plane floats toward the viewer (translateZ + drop-shadow). Driven by one rAF
- * loop, lerped for inertia. Skipped under reduced motion (static `top`).
+ * loop, lerped for inertia. Skipped under reduced motion and on coarse
+ * pointers (static `top`, and `back` is never downloaded).
  */
 export function HeroPortrait() {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const interactive = !prefersReducedMotion;
+  const fine = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches;
+  const interactive = fine && !prefersReducedMotion;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -231,15 +234,20 @@ export function HeroPortrait() {
       className="hero-enter size-full [perspective:1400px]"
     >
       <div className="hero-plane relative size-full">
-        <img
-          src={TOP_SRC}
-          alt="Portrait of a Princess studio muse"
-          width={PORTRAIT_W}
-          height={PORTRAIT_H}
-          loading="eager"
-          decoding="async"
-          className="hero-portrait absolute inset-0 size-full [transform:translateZ(30px)]"
-        />
+        {/* display:contents keeps the img a direct 3D child of the preserve-3d plane */}
+        <picture className="contents">
+          <source srcSet={TOP_AVIF} type="image/avif" />
+          <img
+            src={TOP_SRC}
+            alt="Portrait of a Princess studio muse"
+            width={PORTRAIT_W}
+            height={PORTRAIT_H}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="hero-portrait absolute inset-0 size-full [transform:translateZ(30px)]"
+          />
+        </picture>
         {interactive && (
           <>
             <canvas
