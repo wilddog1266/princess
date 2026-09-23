@@ -17,9 +17,9 @@
   --border: rgba(38, 34, 32, 0.1);
   --border-strong: rgba(38, 34, 32, 0.16);
 
-  /* Accent tuned rosier/deeper for contrast on porcelain */
-  --accent: var(--accent-500);
-  --accent-strong: var(--accent-600);
+  /* Accent deepened so white-on-accent CTAs and accent text meet WCAG AA */
+  --accent: var(--accent-700);
+  --accent-strong: var(--accent-800);
   --accent-contrast: #ffffff;
   --accent-soft: rgba(216, 122, 94, 0.1);
   --accent-glow: rgba(216, 122, 94, 0.28);
