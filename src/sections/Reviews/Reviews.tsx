@@ -7,9 +7,19 @@ import { REVIEWS } from '../../constants/reviews';
 import type { Review } from '../../types/content';
 import { cn } from '../../lib/utils';
 
-function Quote({ review, className }: { review: Review; className?: string }) {
+function Quote({
+  review,
+  className,
+  duplicate = false,
+}: {
+  review: Review;
+  className?: string;
+  /** Loop copy in the marquee — hidden from assistive tech so each quote is read once. */
+  duplicate?: boolean;
+}) {
   return (
     <figure
+      aria-hidden={duplicate || undefined}
       className={cn(
         'flex flex-col gap-5 rounded-md border border-border bg-surface p-7 shadow-[var(--shadow-md)]',
         className,
@@ -61,6 +71,7 @@ export function Reviews() {
               <Quote
                 key={`${review.id}-${index}`}
                 review={review}
+                duplicate={index >= REVIEWS.length}
                 className="w-[20rem] shrink-0 sm:w-[24rem]"
               />
             ))}
