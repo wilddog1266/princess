@@ -26,7 +26,6 @@ const OBJECT_X = 0.5;
 const OBJECT_Y = 0.22;
 
 const HEAD_EASE = 0.16; // reveal head follows the pointer with soft inertia
-const TRAIL_EASE = 0.07; // lagging warm glow → short comet tail
 const FADE_EASE = 0.12; // enter/leave presence of the reveal
 const TRAIL_DECAY = 3.2; // 1/s — how fast the revealed contrail fades to nothing
 const BRUSH_SPACING = 0.22; // stamp gap as a fraction of the brush radius
@@ -38,7 +37,7 @@ const IDLE_AFTER = 2; // s with the pointer gone before the loop sleeps (trail <
  * always shown as an <img>; `back` (no glasses, hair down) is painted into a
  * canvas through a soft brush that follows the pointer and leaves a fading
  * contrail — the viewer "develops" the alternate frame along the cursor's path,
- * which then dissolves like a jet trail. A warm glow rides the pointer. The
+ * which then dissolves like a jet trail. The
  * plane floats toward the viewer (translateZ + drop-shadow). Driven by one rAF
  * loop, lerped for inertia, that only runs while the pointer is over the
  * portrait or its trail is still fading. Skipped under reduced motion and on coarse
@@ -52,7 +51,7 @@ export function HeroPortrait() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const target = useRef({ rx: 0, ry: 0, on: 0 });
-  const state = useRef({ rx: 0, ry: 0, on: 0, tx: 0, ty: 0, sx: 0, sy: 0 });
+  const state = useRef({ rx: 0, ry: 0, on: 0, sx: 0, sy: 0 });
   const snap = useRef(true);
   const frame = useRef<number>(0);
   const wake = useRef<() => void>(() => {});
@@ -170,17 +169,6 @@ export function HeroPortrait() {
       s.rx = lerp(s.rx, t.rx, HEAD_EASE);
       s.ry = lerp(s.ry, t.ry, HEAD_EASE);
       s.on = lerp(s.on, t.on, FADE_EASE);
-      s.tx = lerp(s.tx, t.rx, TRAIL_EASE);
-      s.ty = lerp(s.ty, t.ry, TRAIL_EASE);
-
-      const el = containerRef.current;
-      if (el) {
-        el.style.setProperty('--reveal-x', `${s.rx}px`);
-        el.style.setProperty('--reveal-y', `${s.ry}px`);
-        el.style.setProperty('--reveal-on', `${s.on}`);
-        el.style.setProperty('--trail-x', `${s.tx}px`);
-        el.style.setProperty('--trail-y', `${s.ty}px`);
-      }
 
       if (cw > 0 && ch > 0) {
         // Decay the existing trail (frame-rate independent) → contrail fade.
@@ -284,15 +272,11 @@ export function HeroPortrait() {
           />
         </picture>
         {interactive && (
-          <>
-            <canvas
-              ref={canvasRef}
-              aria-hidden
-              className="hero-reveal-canvas absolute inset-0 size-full [transform:translateZ(30px)]"
-            />
-            <div aria-hidden className="hero-glow hero-glow--trail" />
-            <div aria-hidden className="hero-glow" />
-          </>
+          <canvas
+            ref={canvasRef}
+            aria-hidden
+            className="hero-reveal-canvas absolute inset-0 size-full [transform:translateZ(30px)]"
+          />
         )}
       </div>
     </div>

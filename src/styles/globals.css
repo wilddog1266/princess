@@ -195,43 +195,6 @@
   }
 
   /**
-   * Warm "brush of light" that rides with the pointer — faint, soft-light,
-   * blurred. The trailing copy lags further and dimmer for a short, quickly
-   * fading comet tail. Pure gradients, no particles; transform-only so it
-   * stays on the compositor at 60fps.
-   */
-  .hero-glow {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 26vmax;
-    height: 26vmax;
-    margin: -13vmax 0 0 -13vmax;
-    border-radius: 50%;
-    pointer-events: none;
-    mix-blend-mode: screen;
-    background: radial-gradient(
-      circle,
-      rgba(255, 198, 150, 0.55),
-      rgba(240, 150, 110, 0.22) 40%,
-      transparent 70%
-    );
-    filter: blur(6px);
-    opacity: var(--reveal-on, 0);
-    transform: translate3d(var(--reveal-x, 50%), var(--reveal-y, 50%), 30px);
-    will-change: transform, opacity;
-  }
-  .hero-glow--trail {
-    width: 17vmax;
-    height: 17vmax;
-    margin: -8.5vmax 0 0 -8.5vmax;
-    filter: blur(14px);
-    opacity: calc(var(--reveal-on, 0) * 0.55);
-    background: radial-gradient(circle, rgba(255, 198, 150, 0.45), transparent 62%);
-    transform: translate3d(var(--trail-x, 50%), var(--trail-y, 50%), 30px);
-  }
-
-  /**
    * Custom pointer — a precise accent dot riding above a canvas that paints a
    * warm glow and a trail of fading accent squares. --cx/--cy (exact pointer)
    * are written on the dot itself on pointermove. Only active on fine
