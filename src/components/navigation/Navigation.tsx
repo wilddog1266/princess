@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
 import { NAV_LINKS } from '../../constants/navigation';
 import { SITE, SOCIAL_LINKS } from '../../constants/site';
@@ -23,8 +23,8 @@ const FOCUSABLE = 'a[href], button:not([disabled])';
  * reveals a left panel with the primary anchors over a dimmed backdrop.
  * Opening locks the page — Lenis is paused and native scroll is frozen — so the
  * panel owns the viewport until dismissed by a link, the backdrop, or Escape.
- * While open, Tab is trapped inside the panel and closing returns focus to the
- * trigger that opened it.
+ * While open, Tab cycles through the panel and the trigger (which doubles as
+ * the close button), and closing returns focus to the trigger.
  */
 export function Navigation() {
   const [open, setOpen] = useState(false);
@@ -38,12 +38,12 @@ export function Navigation() {
     document.body.style.overflow = 'hidden';
   };
 
-  const closeMenu = () => {
+  const closeMenu = useCallback(() => {
     setOpen(false);
     lenis?.start();
     document.body.style.overflow = '';
     triggerRef.current?.focus();
-  };
+  }, [lenis]);
 
   useEffect(() => {
     if (!open) return;
@@ -55,10 +55,11 @@ export function Navigation() {
       }
       if (event.key !== 'Tab') return;
 
-      const focusable = panelRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE);
-      if (!focusable || focusable.length === 0) return;
-      const first = focusable[0]!;
-      const last = focusable[focusable.length - 1]!;
+      const trigger = triggerRef.current;
+      const links = panelRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE);
+      if (!trigger || !links || links.length === 0) return;
+      const first = trigger;
+      const last = links[links.length - 1]!;
 
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
@@ -73,7 +74,7 @@ export function Navigation() {
     panelRef.current?.querySelector<HTMLAnchorElement>('a')?.focus();
 
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open]);
+  }, [open, closeMenu]);
 
   return (
     <>
@@ -113,7 +114,7 @@ export function Navigation() {
               transition={{ duration: duration.base, ease: easing.panel }}
             />
 
-            <m.aside
+            <m.nav
               ref={panelRef}
               id="site-nav"
               aria-label="Primary"
@@ -176,7 +177,7 @@ export function Navigation() {
                   ))}
                 </div>
               </m.div>
-            </m.aside>
+            </m.nav>
           </>
         )}
       </AnimatePresence>
