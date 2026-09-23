@@ -23,6 +23,7 @@ export function useAnchorScroll() {
       if (!target) return;
 
       event.preventDefault();
+      if (window.location.hash !== href) window.history.pushState(null, '', href);
       if (lenis) {
         lenis.scrollTo(target as HTMLElement);
       } else {
