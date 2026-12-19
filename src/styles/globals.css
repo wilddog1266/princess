@@ -184,6 +184,65 @@
     transform-style: preserve-3d;
   }
 
+  /* TEMP — concept prototypes (?concept=). Unchosen ones get removed. */
+
+  /**
+   * A · Cover. Wide screens: the figure is a full-height plate anchored to the
+   * bottom and the masthead sits behind the head, drifting slower on scroll.
+   * Narrow screens: the same stack in normal flow — masthead, then the figure
+   * with its hair overlapping the letters' base, then the copy.
+   */
+  .cover-masthead {
+    position: relative;
+    margin-bottom: -0.42em;
+    text-align: center;
+    font-size: clamp(3.5rem, 16vw, 21rem);
+    font-weight: 500;
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+  .cover-figure {
+    position: relative;
+    align-self: center;
+    flex-shrink: 0;
+    height: min(62svh, 34rem);
+    aspect-ratio: 3 / 2;
+  }
+  @media (min-width: 64rem) {
+    .cover {
+      --cover-h: max(100dvh, 40rem);
+      height: var(--cover-h);
+    }
+    .cover-masthead {
+      position: absolute;
+      inset-inline: 0;
+      top: calc(var(--cover-h) * 0.07);
+      margin: 0;
+      transform: translate3d(0, calc(var(--hero-progress, 0) * 22vh), 0);
+      will-change: transform;
+    }
+    .cover-figure {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      height: var(--cover-h);
+      transform: translateX(-50%);
+    }
+  }
+  .cover-in {
+    opacity: 0;
+    animation: hero-rise var(--dur-reveal) var(--ease-entrance) forwards;
+  }
+
+  /* C · Diptych backdrops — day and evening, independent of the site theme. */
+  .look-day {
+    background: radial-gradient(120% 90% at 50% 18%, #f8efe8, #e2d1c4);
+  }
+  .look-evening {
+    background: radial-gradient(120% 90% at 50% 18%, #3b2d27, #15110f);
+  }
+
   /**
    * Cursor reveal: the alternate frame (`back`) is painted into this canvas
    * through a soft brush that follows the pointer and leaves a fading contrail

@@ -4,7 +4,7 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { SITE } from '../../constants/site';
 import { cn } from '../../lib/utils';
 
-const HOLD_MS = 1600; // brand hold before the curtain lifts
+const HOLD_MS = 550; // brand hold before the curtain lifts
 
 type Phase = 'show' | 'leaving' | 'done';
 
